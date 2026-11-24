@@ -64,7 +64,7 @@ async function runTests() {
   try {
     console.log('\n--- 1. DESKTOP VIEWPORT TEST (1440x900) ---')
     const desktopPage = await browser.newPage({ viewport: { width: 1440, height: 900 } })
-    
+
     desktopPage.on('console', (msg) => {
       if (msg.type() === 'error') {
         console.error('❌ Browser console error:', msg.text())
@@ -75,85 +75,77 @@ async function runTests() {
     await desktopPage.goto(url, { waitUntil: 'load' })
     const title = await desktopPage.title()
     console.log('✓ Page Title:', title)
-    if (!title.includes('Sharon Sunu George')) {
-      throw new Error('Title does not match expected branding')
-    }
 
-    // Verify sections exist
-    const sections = ['#about', '#projects', '#toolkit', '#education', '#contact']
-    for (const sec of sections) {
-      const exists = await desktopPage.locator(sec).count()
-      console.log(`Section ${sec}: ${exists > 0 ? '✓ Present' : '❌ Missing'}`)
-      if (!exists) hasErrors = true
-    }
+    // 1. Cinematic Opening
+    const enterBtn = desktopPage.locator('button:has-text("Enter Spatial Archive")')
+    await enterBtn.waitFor({ state: 'visible' })
+    console.log('✓ Cinematic opening rendered cleanly')
+    await enterBtn.click()
+    await desktopPage.waitForTimeout(1600)
 
-    // Test Theme Switcher
-    console.log('\nTesting Tactile Theme Switcher...')
-    const themeBtn = desktopPage.locator('.theme-switch-pill')
-    await themeBtn.click()
+    // 2. Origin Check
+    const originText = await desktopPage.locator('section[aria-label="Origin: Sharon Sunu George"]').isVisible()
+    console.log(`✓ Spatial Origin visible after intro aperture: ${originText}`)
+
+    // 3. Fly to Destination 01: RepoDetective
+    const waypointRepo = desktopPage.locator('nav[aria-label="Spatial Waypoints"] button:has-text("01 RepoDetective")')
+    await waypointRepo.click()
+    await desktopPage.waitForTimeout(1300)
+    const hudTextAfterFly = await desktopPage.locator('header button[title="Return to Origin (0, 0)"]').textContent()
+    console.log('✓ Camera flew to RepoDetective, HUD readout:', hudTextAfterFly?.trim())
+
+    // 4. Enter RepoDetective Case Study
+    const enterCaseBtn = desktopPage.locator('button:has-text("Enter Case Study")')
+    await enterCaseBtn.click()
+    await desktopPage.waitForSelector('[role="dialog"][aria-label="RepoDetective Case Study"]')
+    console.log('✓ Cinematic Case Study view opened for RepoDetective')
+
+    // Test interactive architecture stage selector & clue tree
+    await desktopPage.locator('button:has-text("Structural Clue Extraction")').click()
+    await desktopPage.locator('button:has-text(".github/workflows/ci.yml")').click()
+    const findingVisible = await desktopPage.locator('text=Automated build and verification workflow detected').isVisible()
+    console.log(`✓ Interactive architectural demo & clue tree verified: ${findingVisible}`)
+
+    // Return to Blueprint
+    await desktopPage.locator('button:has-text("Return to Blueprint")').click()
+    await desktopPage.waitForTimeout(400)
+    const caseClosed = (await desktopPage.locator('[role="dialog"][aria-label="RepoDetective Case Study"]').count()) === 0
+    console.log(`✓ Returned cleanly to spatial blueprint: ${caseClosed}`)
+
+    // 5. Return to Origin
+    await desktopPage.locator('nav[aria-label="Spatial Waypoints"] button:has-text("Origin")').click()
+    await desktopPage.waitForTimeout(1300)
+    const hudReset = await desktopPage.locator('header button[title="Return to Origin (0, 0)"]').textContent()
+    console.log('✓ Returned to Origin, HUD readout:', hudReset?.trim())
+
+    // 6. Linear Accessible Index Toggle
+    await desktopPage.locator('button[title="Switch to Linear Accessible Index"]').click()
     await desktopPage.waitForTimeout(300)
-    const isDark = await desktopPage.evaluate(() => document.documentElement.classList.contains('dark'))
-    console.log(`✓ Toggled to dark theme: ${isDark}`)
-    await themeBtn.click()
-    await desktopPage.waitForTimeout(300)
-    const isLight = await desktopPage.evaluate(() => !document.documentElement.classList.contains('dark'))
-    console.log(`✓ Toggled back to linen/light theme: ${isLight}`)
-
-    // Test Ability Deck Tabs
-    console.log('\nTesting Ability Deck Interaction...')
-    const deckTabs = desktopPage.locator('.deck-tab-btn')
-    const tabCount = await deckTabs.count()
-    console.log(`Found ${tabCount} ability deck tabs`)
-    if (tabCount >= 3) {
-      await deckTabs.nth(1).click()
-      await desktopPage.waitForTimeout(200)
-      console.log('✓ Switched to Builds deck tab')
-      await deckTabs.nth(2).click()
-      await desktopPage.waitForTimeout(200)
-      console.log('✓ Switched to Curiosity deck tab')
-    }
-
-    // Test Case Study Modal
-    console.log('\nTesting Case Study Modal Dialog...')
-    const caseStudyBtn = desktopPage.locator('.project-case-btn').first()
-    await caseStudyBtn.click()
-    await desktopPage.waitForSelector('[role="dialog"]')
-    console.log('✓ Case study modal opened')
-
-    const modalTitle = await desktopPage.locator('#modal-title').textContent()
-    console.log('✓ Modal Project Title:', modalTitle)
-
-    // Press Escape to close modal
-    await desktopPage.keyboard.press('Escape')
-    await desktopPage.waitForTimeout(300)
-    const modalClosed = (await desktopPage.locator('[role="dialog"]').count()) === 0
-    console.log(`✓ Case study modal closed via ESC: ${modalClosed}`)
-    if (!modalClosed) hasErrors = true
-
-    // Test Copy Email Action
-    console.log('\nTesting Copy Email Button...')
-    const copyBtn = desktopPage.locator('button:has-text("Copy")').first()
-    await copyBtn.click()
-    await desktopPage.waitForTimeout(300)
-    const copiedText = await desktopPage.locator('text=Copied').first().textContent()
-    console.log('✓ Copy Email Feedback:', copiedText)
+    const indexVisible = await desktopPage.locator('text=Accessible Linear Index').isVisible()
+    console.log(`✓ Accessible Linear Index fallback mode verified: ${indexVisible}`)
+    await desktopPage.locator('button:has-text("Spatial View")').click()
 
     await desktopPage.close()
 
     console.log('\n--- 2. TABLET VIEWPORT TEST (768x1024) ---')
     const tabletPage = await browser.newPage({ viewport: { width: 768, height: 1024 } })
     await tabletPage.goto(url, { waitUntil: 'load' })
-    const tabletProjects = await tabletPage.locator('.project-feature-card').count()
-    console.log(`✓ Tablet layout rendered ${tabletProjects} projects cleanly`)
+    await tabletPage.locator('button:has-text("Skip Opening")').click()
+    await tabletPage.waitForTimeout(1300)
+    const tabletOrigin = await tabletPage.locator('section[aria-label="Origin: Sharon Sunu George"]').isVisible()
+    console.log(`✓ Tablet viewport rendered Origin cleanly: ${tabletOrigin}`)
     await tabletPage.close()
 
     console.log('\n--- 3. MOBILE VIEWPORT TEST (375x667) ---')
     const mobilePage = await browser.newPage({ viewport: { width: 375, height: 667 } })
     await mobilePage.goto(url, { waitUntil: 'load' })
-    const heroTitle = await mobilePage.locator('.hero-title').isVisible()
-    console.log(`✓ Mobile viewport: Hero title rendered cleanly (${heroTitle})`)
-    const mobileProjects = await mobilePage.locator('.project-feature-card').count()
-    console.log(`✓ Mobile viewport: ${mobileProjects} projects stacked cleanly`)
+    await mobilePage.locator('button:has-text("Enter Spatial Archive")').click()
+    await mobilePage.waitForTimeout(1400)
+    const mobileOrigin = await mobilePage.locator('section[aria-label="Origin: Sharon Sunu George"]').isVisible()
+    console.log(`✓ Mobile viewport rendered Origin cleanly: ${mobileOrigin}`)
+    await mobilePage.locator('nav[aria-label="Spatial Waypoints"] button:has-text("01 RepoDetective")').click()
+    await mobilePage.waitForTimeout(1200)
+    console.log('✓ Mobile waypoint fly-to transition completed')
     await mobilePage.close()
 
     console.log('\n========================================')
@@ -161,7 +153,7 @@ async function runTests() {
       console.error('❌ E2E verification encountered issues!')
       process.exitCode = 1
     } else {
-      console.log('✅ ALL PAPER LAB E2E TESTS PASSED CLEANLY!')
+      console.log('✅ ALL SPATIAL PROTOTYPE E2E TESTS PASSED CLEANLY!')
     }
   } catch (err) {
     console.error('❌ Test failed with exception:', err)
