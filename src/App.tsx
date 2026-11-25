@@ -29,6 +29,12 @@ export function App() {
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
+  useEffect(() => {
+    if (!introReady) return
+    const timer = setTimeout(() => ScrollTrigger.refresh(), 100)
+    return () => clearTimeout(timer)
+  }, [introReady])
+
   // Initialize Lenis smooth scroll synced with GSAP ScrollTrigger
   useEffect(() => {
     if (reducedMotion) return
