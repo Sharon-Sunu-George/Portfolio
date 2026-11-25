@@ -76,84 +76,77 @@ async function runTests() {
     const title = await desktopPage.title()
     console.log('✓ Page Title:', title)
 
-    // 1. Cinematic Opening
-    const enterBtn = desktopPage.locator('button:has-text("Enter Spatial Archive")')
-    await enterBtn.waitFor({ state: 'visible' })
-    console.log('✓ Cinematic opening rendered cleanly')
-    await enterBtn.click()
-    await desktopPage.waitForTimeout(1600)
+    // Wait for OpeningShutter animation (~2.2s)
+    await desktopPage.waitForTimeout(2400)
 
-    // 2. Origin Check
-    const originText = await desktopPage.locator('section[aria-label="Origin: Sharon Sunu George"]').isVisible()
-    console.log(`✓ Spatial Origin visible after intro aperture: ${originText}`)
+    const heroVisible = await desktopPage.locator('#hero').isVisible()
+    const worksVisible = await desktopPage.locator('#works').isVisible()
+    const approachVisible = await desktopPage.locator('#approach').isVisible()
+    const contactVisible = await desktopPage.locator('#contact').isVisible()
+    console.log(`✓ Sections mounted: hero=${heroVisible}, works=${worksVisible}, approach=${approachVisible}, contact=${contactVisible}`)
+    if (!heroVisible || !worksVisible || !approachVisible || !contactVisible) hasErrors = true
 
-    // 3. Fly to Destination 01: RepoDetective
-    const waypointRepo = desktopPage.locator('nav[aria-label="Spatial Waypoints"] button:has-text("01 RepoDetective")')
-    await waypointRepo.click()
-    await desktopPage.waitForTimeout(1300)
-    const hudTextAfterFly = await desktopPage.locator('header button[title="Return to Origin (0, 0)"]').textContent()
-    console.log('✓ Camera flew to RepoDetective, HUD readout:', hudTextAfterFly?.trim())
+    // Scroll down to trigger FloatingNav & ScrollTrigger reveals
+    await desktopPage.evaluate(() => window.scrollTo(0, 750))
+    await desktopPage.waitForTimeout(600)
+    const menuBtn = desktopPage.locator('button[aria-label="Open navigation menu"]')
+    const menuVisible = await menuBtn.isVisible()
+    console.log(`✓ Floating magnetic menu button revealed on scroll: ${menuVisible}`)
 
-    // 4. Enter RepoDetective Case Study
-    const enterCaseBtn = desktopPage.locator('button:has-text("Enter Case Study")')
-    await enterCaseBtn.click()
-    await desktopPage.waitForSelector('[role="dialog"][aria-label="RepoDetective Case Study"]')
-    console.log('✓ Cinematic Case Study view opened for RepoDetective')
+    // Open & close curved navigation drawer
+    await menuBtn.click()
+    await desktopPage.waitForTimeout(800)
+    const drawerVisible = await desktopPage.locator('aside[aria-label="Navigation Drawer"]').isVisible()
+    console.log(`✓ Curved navigation drawer opened: ${drawerVisible}`)
+    await desktopPage.locator('button[aria-label="Close navigation menu"]').click()
+    await desktopPage.waitForTimeout(600)
 
-    // Test interactive architecture stage selector & clue tree
-    await desktopPage.locator('button:has-text("Structural Clue Extraction")').click()
-    await desktopPage.locator('button:has-text(".github/workflows/ci.yml")').click()
-    const findingVisible = await desktopPage.locator('text=Automated build and verification workflow detected').isVisible()
-    console.log(`✓ Interactive architectural demo & clue tree verified: ${findingVisible}`)
-
-    // Return to Blueprint
-    await desktopPage.locator('button:has-text("Return to Blueprint")').click()
-    await desktopPage.waitForTimeout(400)
-    const caseClosed = (await desktopPage.locator('[role="dialog"][aria-label="RepoDetective Case Study"]').count()) === 0
-    console.log(`✓ Returned cleanly to spatial blueprint: ${caseClosed}`)
-
-    // 5. Return to Origin
-    await desktopPage.locator('nav[aria-label="Spatial Waypoints"] button:has-text("Origin")').click()
-    await desktopPage.waitForTimeout(1300)
-    const hudReset = await desktopPage.locator('header button[title="Return to Origin (0, 0)"]').textContent()
-    console.log('✓ Returned to Origin, HUD readout:', hudReset?.trim())
-
-    // 6. Linear Accessible Index Toggle
-    await desktopPage.locator('button[title="Switch to Linear Accessible Index"]').click()
+    // Hover & click RepoDetective to test Split-Shutter Case Study
+    const repoRow = desktopPage.locator('button:has-text("RepoDetective")').first()
+    await repoRow.hover()
     await desktopPage.waitForTimeout(300)
-    const indexVisible = await desktopPage.locator('text=Accessible Linear Index').isVisible()
-    console.log(`✓ Accessible Linear Index fallback mode verified: ${indexVisible}`)
-    await desktopPage.locator('button:has-text("Spatial View")').click()
+    await repoRow.click()
+    await desktopPage.waitForSelector('[role="dialog"][aria-label="RepoDetective Case Study"]')
+    await desktopPage.waitForTimeout(900)
+    const liveLink = await desktopPage.locator('a[href="https://repodetective-two.vercel.app"]').count()
+    console.log(`✓ Split-Shutter Case Study opened with verified Vercel link: ${liveLink > 0}`)
+    await desktopPage.locator('button:has-text("Back to Works")').click()
+    await desktopPage.waitForTimeout(300)
+
+    // Test Copy Email in Footer
+    await desktopPage.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await desktopPage.waitForTimeout(500)
+    await desktopPage.locator('button:has-text("sharonsunugeorge060904@gmail.com")').click()
+    const copiedVisible = await desktopPage.locator('text=Email Copied').isVisible()
+    console.log(`✓ Footer copy email button feedback: ${copiedVisible}`)
 
     await desktopPage.close()
 
     console.log('\n--- 2. TABLET VIEWPORT TEST (768x1024) ---')
     const tabletPage = await browser.newPage({ viewport: { width: 768, height: 1024 } })
     await tabletPage.goto(url, { waitUntil: 'load' })
-    await tabletPage.locator('button:has-text("Skip Opening")').click()
-    await tabletPage.waitForTimeout(1300)
-    const tabletOrigin = await tabletPage.locator('section[aria-label="Origin: Sharon Sunu George"]').isVisible()
-    console.log(`✓ Tablet viewport rendered Origin cleanly: ${tabletOrigin}`)
+    await tabletPage.waitForTimeout(2300)
+    const tabletOverflow = await tabletPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
+    console.log(`✓ Tablet horizontal overflow check (false is pass): ${tabletOverflow}`)
+    if (tabletOverflow) hasErrors = true
     await tabletPage.close()
 
     console.log('\n--- 3. MOBILE VIEWPORT TEST (375x667) ---')
     const mobilePage = await browser.newPage({ viewport: { width: 375, height: 667 } })
     await mobilePage.goto(url, { waitUntil: 'load' })
-    await mobilePage.locator('button:has-text("Enter Spatial Archive")').click()
-    await mobilePage.waitForTimeout(1400)
-    const mobileOrigin = await mobilePage.locator('section[aria-label="Origin: Sharon Sunu George"]').isVisible()
-    console.log(`✓ Mobile viewport rendered Origin cleanly: ${mobileOrigin}`)
-    await mobilePage.locator('nav[aria-label="Spatial Waypoints"] button:has-text("01 RepoDetective")').click()
-    await mobilePage.waitForTimeout(1200)
-    console.log('✓ Mobile waypoint fly-to transition completed')
+    await mobilePage.waitForTimeout(2300)
+    const mobileOverflow = await mobilePage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
+    const mobilePreviews = await mobilePage.locator('#works article .md\\:hidden').count()
+    console.log(`✓ Mobile overflow: ${mobileOverflow}, inline project visual plates: ${mobilePreviews}`)
+    if (mobileOverflow || mobilePreviews !== 3) hasErrors = true
     await mobilePage.close()
 
     console.log('\n========================================')
     if (hasErrors) {
-      console.error('❌ E2E verification encountered issues!')
+      console.error('❌ Verification encountered issues!')
       process.exitCode = 1
     } else {
-      console.log('✅ ALL SPATIAL PROTOTYPE E2E TESTS PASSED CLEANLY!')
+      console.log('✅ ALL DIRECTION 3 E2E TESTS PASSED CLEANLY!')
     }
   } catch (err) {
     console.error('❌ Test failed with exception:', err)

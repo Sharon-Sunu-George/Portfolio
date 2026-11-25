@@ -1,9 +1,17 @@
-import { useEffect, useState } from 'react'
-import { CinematicIntro } from './components/CinematicIntro'
-import { SpatialViewport } from './components/SpatialViewport'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import Lenis from 'lenis'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { OpeningShutter } from './components/d3/OpeningShutter'
+import { FloatingNav } from './components/d3/FloatingNav'
+import { HeroSection } from './components/d3/HeroSection'
+import { WorksShowcase } from './components/d3/WorksShowcase'
+import { ApproachAndFooter } from './components/d3/ApproachAndFooter'
+
+gsap.registerPlugin(ScrollTrigger)
 
 export function App() {
-  const [introComplete, setIntroComplete] = useState(false)
+  const [introReady, setIntroReady] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(() => {
     if (typeof window !== 'undefined') {
       return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -11,28 +19,79 @@ export function App() {
     return false
   })
 
+  const lenisRef = useRef<Lenis | null>(null)
+  const scrollVelocityRef = useRef(0)
+
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches)
-    mediaQuery.addEventListener('change', onChange)
-    return () => mediaQuery.removeEventListener('change', onChange)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
   }, [])
 
+  // Initialize Lenis smooth scroll synced with GSAP ScrollTrigger
+  useEffect(() => {
+    if (reducedMotion) return
+
+    const lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    })
+    lenisRef.current = lenis
+
+    lenis.on('scroll', (e: { velocity: number }) => {
+      scrollVelocityRef.current = e.velocity
+      ScrollTrigger.update()
+    })
+
+    const onTick = (time: number) => {
+      lenis.raf(time * 1000)
+    }
+
+    gsap.ticker.add(onTick)
+    gsap.ticker.lagSmoothing(0)
+
+    return () => {
+      gsap.ticker.remove(onTick)
+      lenis.destroy()
+      lenisRef.current = null
+    }
+  }, [reducedMotion])
+
+  const handleNavigate = useCallback(
+    (target: string) => {
+      if (lenisRef.current && !reducedMotion) {
+        lenisRef.current.scrollTo(target, { duration: 1.2 })
+        return
+      }
+      const el = document.querySelector(target)
+      el?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })
+    },
+    [reducedMotion]
+  )
+
   return (
-    <div className="relative w-full h-full bg-[#090a0d] text-[#ece8e1] overflow-hidden">
-      {/* Subtle organic film grain */}
-      <div className="film-grain" aria-hidden="true" />
-
-      {/* Spatial Blueprint Environment (mounted beneath intro so aperture reveal is seamless) */}
-      <SpatialViewport introComplete={introComplete} reducedMotion={reducedMotion} />
-
-      {/* Cinematic Opening Sequence */}
-      {!introComplete && (
-        <CinematicIntro
-          onComplete={() => setIntroComplete(true)}
+    <div className="min-h-screen bg-[var(--color-ivory)] text-[var(--color-charcoal)]">
+      {!introReady && (
+        <OpeningShutter
+          onComplete={() => setIntroReady(true)}
           reducedMotion={reducedMotion}
         />
       )}
+
+      <FloatingNav onNavigate={handleNavigate} />
+
+      <main>
+        <HeroSection
+          onNavigate={handleNavigate}
+          scrollVelocityRef={scrollVelocityRef}
+          introReady={introReady}
+          reducedMotion={reducedMotion}
+        />
+        <WorksShowcase reducedMotion={reducedMotion} />
+        <ApproachAndFooter reducedMotion={reducedMotion} />
+      </main>
     </div>
   )
 }
