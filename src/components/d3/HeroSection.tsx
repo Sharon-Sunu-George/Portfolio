@@ -133,7 +133,7 @@ export function HeroSection({
           {/* Restrained Location & ISE Pill */}
           <div className="hero-reveal inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[var(--color-stone)]/45 border border-[var(--color-stone)] font-mono-meta text-[11px] uppercase tracking-[0.16em] text-[var(--color-charcoal)]">
             <span className="w-2 h-2 rounded-full bg-[var(--color-sage)] ring-2 ring-[var(--color-charcoal)]/15" />
-            <span>{verifiedProfile.institution} · Bengaluru</span>
+            <span>{verifiedProfile.location}</span>
           </div>
 
           <h1 className="hero-reveal font-serif-display text-4xl sm:text-6xl lg:text-[68px] leading-[1.03] font-normal tracking-[-0.015em] text-[var(--color-charcoal)]">

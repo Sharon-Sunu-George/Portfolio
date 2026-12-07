@@ -1,17 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { OpeningShutter } from './components/d3/OpeningShutter'
-import { FloatingNav } from './components/d3/FloatingNav'
-import { HeroSection } from './components/d3/HeroSection'
-import { WorksShowcase } from './components/d3/WorksShowcase'
-import { ApproachAndFooter } from './components/d3/ApproachAndFooter'
+import { PreloaderCurtain, RouteTransitionCurtain } from './components/dennis/PreloaderCurtain'
+import { FloatingNav } from './components/dennis/FloatingNav'
+import { HomePage } from './pages/HomePage'
+import { WorkPage } from './pages/WorkPage'
+import { ProjectDetailPage } from './pages/ProjectDetailPage'
+import { AboutPage } from './pages/AboutPage'
+import { ContactPage } from './pages/ContactPage'
 
 gsap.registerPlugin(ScrollTrigger)
 
-export function App() {
+function AppShell() {
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [introReady, setIntroReady] = useState(false)
+  const [transitionLabel, setTransitionLabel] = useState<string | null>(null)
   const [reducedMotion, setReducedMotion] = useState(() => {
     if (typeof window !== 'undefined') {
       return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -31,11 +37,10 @@ export function App() {
 
   useEffect(() => {
     if (!introReady) return
-    const timer = setTimeout(() => ScrollTrigger.refresh(), 100)
+    const timer = setTimeout(() => ScrollTrigger.refresh(), 120)
     return () => clearTimeout(timer)
-  }, [introReady])
+  }, [introReady, pathname])
 
-  // Initialize Lenis smooth scroll synced with GSAP ScrollTrigger
   useEffect(() => {
     if (reducedMotion) return
 
@@ -66,39 +71,80 @@ export function App() {
   }, [reducedMotion])
 
   const handleNavigate = useCallback(
-    (target: string) => {
-      if (lenisRef.current && !reducedMotion) {
-        lenisRef.current.scrollTo(target, { duration: 1.2 })
+    (path: string, label?: string) => {
+      if (path === pathname) {
+        lenisRef.current?.scrollTo(0, { duration: 1 })
         return
       }
-      const el = document.querySelector(target)
-      el?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })
+
+      if (reducedMotion) {
+        navigate(path)
+        window.scrollTo(0, 0)
+        return
+      }
+
+      setTransitionLabel(label || 'Loading')
+      window.setTimeout(() => {
+        navigate(path)
+        window.scrollTo(0, 0)
+        lenisRef.current?.scrollTo(0, { immediate: true })
+      }, 420)
+
+      window.setTimeout(() => {
+        setTransitionLabel(null)
+      }, 1150)
     },
-    [reducedMotion]
+    [navigate, pathname, reducedMotion]
   )
 
   return (
-    <div className="min-h-screen bg-[var(--color-ivory)] text-[var(--color-charcoal)]">
+    <div className="min-h-screen bg-white text-[var(--color-dark)]">
       {!introReady && (
-        <OpeningShutter
+        <PreloaderCurtain
           onComplete={() => setIntroReady(true)}
           reducedMotion={reducedMotion}
         />
       )}
 
+      <RouteTransitionCurtain label={transitionLabel} reducedMotion={reducedMotion} />
+
       <FloatingNav onNavigate={handleNavigate} />
 
-      <main>
-        <HeroSection
-          onNavigate={handleNavigate}
-          scrollVelocityRef={scrollVelocityRef}
-          introReady={introReady}
-          reducedMotion={reducedMotion}
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <HomePage
+              onNavigate={handleNavigate}
+              scrollVelocityRef={scrollVelocityRef}
+              introReady={introReady}
+              reducedMotion={reducedMotion}
+            />
+          }
         />
-        <WorksShowcase reducedMotion={reducedMotion} />
-        <ApproachAndFooter reducedMotion={reducedMotion} />
-      </main>
+        <Route
+          path="/work"
+          element={<WorkPage onNavigate={handleNavigate} reducedMotion={reducedMotion} />}
+        />
+        <Route
+          path="/work/:slug"
+          element={<ProjectDetailPage onNavigate={handleNavigate} />}
+        />
+        <Route
+          path="/about"
+          element={<AboutPage onNavigate={handleNavigate} reducedMotion={reducedMotion} />}
+        />
+        <Route path="/contact" element={<ContactPage onNavigate={handleNavigate} />} />
+      </Routes>
     </div>
+  )
+}
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <AppShell />
+    </BrowserRouter>
   )
 }
 

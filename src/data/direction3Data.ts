@@ -19,7 +19,6 @@ export const verifiedProfile = {
   name: 'Sharon Sunu George',
   shortMark: 'Code by Sharon',
   role: 'Information Science & Engineering Student',
-  institution: 'Acharya Institute of Technology',
   location: 'Bengaluru, India',
   timezone: 'Asia/Kolkata',
   email: 'sharonsunugeorge060904@gmail.com',

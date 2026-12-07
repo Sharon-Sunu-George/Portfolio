@@ -153,12 +153,11 @@ export function ApproachAndFooter({ reducedMotion }: ApproachAndFooterProps) {
 
           <div className="lg:col-span-5 space-y-6 text-base text-[var(--color-ink-muted)] leading-relaxed font-light">
             <p>
-              Currently studying Information Science &amp; Engineering at{' '}
+              Currently studying Information Science &amp; Engineering in{' '}
               <strong className="text-[var(--color-charcoal)] font-medium">
-                {verifiedProfile.institution}
-              </strong>{' '}
-              in Bengaluru. I enjoy taking ideas from rough architecture sketches into working,
-              usable interfaces.
+                {verifiedProfile.location}
+              </strong>
+              . I enjoy taking ideas from rough architecture sketches into working, usable interfaces.
             </p>
             <p>
               My focus spans full-stack web engineering with TypeScript, React, and FastAPI,
