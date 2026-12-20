@@ -1,6 +1,7 @@
 import { siteProfile } from '../data/siteData'
 import { TopHeader } from '../components/dennis/TopHeader'
 import { SiteFooter } from '../components/dennis/SiteFooter'
+import { TopographicCanvas } from '../components/dennis/TopographicCanvas'
 
 interface AboutPageProps {
   onNavigate: (path: string, label?: string) => void
@@ -49,8 +50,8 @@ export function AboutPage({ onNavigate, reducedMotion }: AboutPageProps) {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="aspect-[4/4.3] w-full bg-[var(--color-gray)] flex items-center justify-center text-white/45 text-xs uppercase tracking-[0.2em]">
-              Portrait Photo Placeholder
+            <div className="aspect-[4/4.3] w-full bg-[var(--color-dark)] overflow-hidden">
+              <TopographicCanvas variant="about" reducedMotion={reducedMotion} />
             </div>
           </div>
         </section>

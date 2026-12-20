@@ -16,7 +16,8 @@ export interface PortfolioProject {
   stack: string[]
   githubUrl: string
   liveUrl: string
-  previewMotif: 'detective' | 'sentinel' | 'caselaw'
+  previewImage: string
+  previewMotif: 'bizork' | 'detective' | 'sentinel'
 }
 
 export const siteProfile = {
@@ -68,9 +69,37 @@ export const siteProfile = {
 
 export const portfolioProjects: PortfolioProject[] = [
   {
+    id: 'bizork',
+    slug: 'bizork',
+    index: '01',
+    title: 'BIZORK',
+    services: 'Web & Product Development',
+    category: 'Web & UX',
+    year: '2026',
+    location: 'Bengaluru, India',
+    matColor: '#D3D0C9',
+    tagline: 'Digital business cards & modern networking platform.',
+    summary:
+      'A sleek web platform for creating, managing, and sharing digital business cards with a clean, responsive interface and instant web access.',
+    problem:
+      'Traditional paper business cards are static, easy to lose, and hard to update when contact details or links change.',
+    approach:
+      'Built a fast, mobile-first digital card experience focused on clean presentation, effortless sharing, and responsive design across devices.',
+    architecture: [
+      'Modern React + TypeScript web application engineered for fast client responsiveness.',
+      'Clean card layout and interactive profile presentation tailored for mobile and desktop.',
+      'Deployed on Vercel with streamlined asset delivery and instant loading.',
+    ],
+    stack: ['React', 'TypeScript', 'Tailwind CSS', 'Vercel'],
+    githubUrl: 'https://github.com/Sharon-Sunu-George',
+    liveUrl: 'https://nexuscards.vercel.app/',
+    previewImage: '/projects/bizork.png',
+    previewMotif: 'bizork',
+  },
+  {
     id: 'repodetective',
     slug: 'repodetective',
-    index: '01',
+    index: '02',
     title: 'RepoDetective',
     services: 'AI & Full-Stack Development',
     category: 'AI & Security',
@@ -92,13 +121,14 @@ export const portfolioProjects: PortfolioProject[] = [
     ],
     stack: ['React 19', 'TypeScript', 'Tailwind CSS 4', 'Python FastAPI', 'Google Gemini', 'Sarvam AI'],
     githubUrl: 'https://github.com/Sharon-Sunu-George/RepoDetective',
-    liveUrl: 'https://repodetective-two.vercel.app',
+    liveUrl: 'https://repodetective-two.vercel.app/',
+    previewImage: '/projects/repodetective.png',
     previewMotif: 'detective',
   },
   {
     id: 'cybersentinel',
     slug: 'cybersentinel',
-    index: '02',
+    index: '03',
     title: 'CyberSentinel',
     services: 'Security & Risk Architecture',
     category: 'AI & Security',
@@ -120,34 +150,8 @@ export const portfolioProjects: PortfolioProject[] = [
     ],
     stack: ['Next.js', 'React 19', 'TypeScript', 'FastAPI', 'Playwright', 'SQLite'],
     githubUrl: 'https://github.com/Sharon-Sunu-George/CyberSentinal',
-    liveUrl: 'https://cybersentinal-tau.vercel.app',
+    liveUrl: 'https://cyber-sentinal-gray.vercel.app/',
+    previewImage: '/projects/cybersentinel.png',
     previewMotif: 'sentinel',
-  },
-  {
-    id: 'caselawlibrary',
-    slug: 'caselawlibrary',
-    index: '03',
-    title: 'CaseLawLibrary',
-    services: 'Design & Search UX',
-    category: 'Web & UX',
-    year: '2026',
-    location: 'Bengaluru, India',
-    matColor: '#D3D0C9',
-    tagline: 'Calm information organization & discovery for legal research.',
-    summary:
-      'A legal research and case discovery web interface built with an emphasis on usability, structured information hierarchy, and fast, distraction-free judgment reading.',
-    problem:
-      'Legal research portals are often visually cluttered and cumbersome on modern screens, turning precedent lookup and long-form judgment reading into high-friction tasks.',
-    approach:
-      'Designed a clean research workflow prioritizing clear typographic hierarchy, structured metadata organization, and responsive navigation so users can search, browse, and read case records comfortably across desktop and mobile.',
-    architecture: [
-      'TypeScript + React 19 + Tailwind CSS 4 frontend engineered for fast client responsiveness.',
-      'Structured case index and reading layout focused on visual clarity and low-friction discovery.',
-      'Responsive ledger and reader patterns tested across desktop and mobile viewports.',
-    ],
-    stack: ['TypeScript', 'React 19', 'Next.js', 'Tailwind CSS 4'],
-    githubUrl: 'https://github.com/Sharon-Sunu-George/CaseLawLibrary',
-    liveUrl: 'https://case-law-library.vercel.app',
-    previewMotif: 'caselaw',
   },
 ]

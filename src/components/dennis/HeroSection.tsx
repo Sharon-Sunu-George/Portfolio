@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ArrowDownRight } from 'lucide-react'
 import { siteProfile } from '../../data/siteData'
 import { TopHeader } from './TopHeader'
+import { TopographicCanvas } from './TopographicCanvas'
 
 interface HeroSectionProps {
   onNavigate: (path: string, label?: string) => void
@@ -67,17 +68,13 @@ export function HeroSection({
       ref={sectionRef}
       className="relative min-h-screen bg-[var(--color-gray)] text-white flex flex-col justify-between overflow-hidden"
     >
-      {/* Centered Editorial Portrait Backdrop */}
+      {/* Centered Interactive Topographic Backdrop */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 flex items-end justify-center overflow-hidden"
       >
-        <div className="relative w-[340px] sm:w-[460px] lg:w-[540px] h-[78vh] sm:h-[88vh] flex items-end justify-center">
-          <div className="w-full h-full rounded-t-full bg-gradient-to-b from-[#828687] via-[#717576] to-[#5e6263] opacity-85 shadow-inner flex items-center justify-center">
-            <span className="text-[11px] uppercase tracking-[0.25em] text-white/35 font-medium -mt-20">
-              Portrait Placeholder
-            </span>
-          </div>
+        <div className="relative w-[360px] sm:w-[540px] lg:w-[680px] h-[78vh] sm:h-[88vh] rounded-t-full overflow-hidden bg-gradient-to-b from-[#7b7f7a]/55 via-[#6f736e]/40 to-transparent">
+          <TopographicCanvas variant="hero" reducedMotion={reducedMotion} />
         </div>
       </div>
 
